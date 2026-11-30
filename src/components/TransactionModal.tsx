@@ -173,7 +173,7 @@ export function TransactionModal({
       });
 
       const payload = (await resp.json()) as AiDocumentAnalyzeResponse & { error?: string };
-      if (!resp.ok) {
+      if (!resp.ok || payload.error) {
         throw new Error(payload.error || `Document scan failed (${resp.status}).`);
       }
 
