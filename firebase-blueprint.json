@@ -1,0 +1,194 @@
+{
+  "entities": {
+    "BootstrapConfig": {
+      "title": "BootstrapConfig",
+      "description": "Tracks one-time initialization of the first Boss/Super Admin account.",
+      "type": "object",
+      "properties": {
+        "initialized": {
+          "type": "boolean",
+          "description": "Always true once the first Boss initializes the workspace."
+        },
+        "bossUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the founding Boss account."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of workspace initialization."
+        }
+      },
+      "required": ["initialized", "bossUid", "createdAt"]
+    },
+    "AuthorizedUser": {
+      "title": "AuthorizedUser",
+      "description": "Email-based role assignment controlling Boss, Dhaka Office Staff, and Chittagong Office Staff permissions.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 200,
+          "description": "Lowercase authorized email address."
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Staff member or executive display name."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["boss", "dhaka_staff", "chittagong_staff"],
+          "description": "Assigned access role for the user."
+        },
+        "addedByUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the Boss who authorized this user."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when access was granted."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last role or label update."
+        }
+      },
+      "required": ["email", "displayName", "role", "addedByUid", "createdAt", "updatedAt"]
+    },
+    "CashTransaction": {
+      "title": "CashTransaction",
+      "description": "A single income or expense ledger entry in BDT for Dhaka Office or Chittagong Office.",
+      "type": "object",
+      "properties": {
+        "branch": {
+          "type": "string",
+          "enum": ["dhaka", "chittagong"],
+          "description": "Branch office that owns this ledger entry."
+        },
+        "type": {
+          "type": "string",
+          "enum": ["income", "expense"],
+          "description": "Money Received (income) or Money Paid (expense)."
+        },
+        "amount": {
+          "type": "number",
+          "description": "Transaction amount in BDT (> 0 and <= 1000000000)."
+        },
+        "partyName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Source or recipient (Shipper, Client, Vendor, Utility)."
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Shipper Payment",
+            "Head Office Fund Transfer",
+            "Office Rent",
+            "Staff Salary/Conveyance",
+            "Electricity/Internet Bills",
+            "Port/Courier/Misc Expense",
+            "Other"
+          ],
+          "description": "Accounting category for the transaction."
+        },
+        "paymentMode": {
+          "type": "string",
+          "enum": ["Cash", "Bank Transfer", "bKash/Nagad", "Cheque"],
+          "description": "Settlement instrument used."
+        },
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "Accounting date in YYYY-MM-DD format."
+        },
+        "voucherNo": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Optional voucher or reference number."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional transaction memo or notes."
+        },
+        "createdByUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Immutable UID of the staff member who entered this record."
+        },
+        "createdByName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Immutable display name of the staff member who entered this record."
+        },
+        "updatedByUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the user who last edited this record."
+        },
+        "updatedByName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Display name of the user who last edited this record."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server timestamp of entry creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest update."
+        }
+      },
+      "required": [
+        "branch",
+        "type",
+        "amount",
+        "partyName",
+        "category",
+        "paymentMode",
+        "date",
+        "voucherNo",
+        "notes",
+        "createdByUid",
+        "createdByName",
+        "updatedByUid",
+        "updatedByName",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/appConfig/{configId}": {
+      "schema": { "$ref": "#/entities/BootstrapConfig" },
+      "description": "Singleton bootstrap document (/appConfig/bootstrap) marking initial Boss setup."
+    },
+    "/authorizedUsers/{emailKey}": {
+      "schema": { "$ref": "#/entities/AuthorizedUser" },
+      "description": "Authorized email-to-role directory keyed by normalized email identifier."
+    },
+    "/transactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/CashTransaction" },
+      "description": "Real-time cashbook transactions scoped to Dhaka Office or Chittagong Office."
+    }
+  }
+}

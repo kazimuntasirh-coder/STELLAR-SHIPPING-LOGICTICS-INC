@@ -1,0 +1,6 @@
+{
+  "name": "BengalLedger",
+  "description": "Multi-branch office cashbook and real-time BDT balance management for Dhaka and Chittagong offices with role-based access control.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
