@@ -269,7 +269,7 @@ export function AiToolsView({ onNavigateLedger }: AiToolsViewProps) {
       });
 
       const payload = (await resp.json()) as AiDocumentAnalyzeResponse & { error?: string };
-      if (!resp.ok) {
+      if (!resp.ok || payload.error) {
         throw new Error(payload.error || `Document analysis failed (${resp.status}).`);
       }
 
@@ -343,7 +343,7 @@ export function AiToolsView({ onNavigateLedger }: AiToolsViewProps) {
         records?: import('../utils/excelImport').RawAiExtractedRecord[];
         error?: string;
       };
-      if (!resp.ok) {
+      if (!resp.ok || payload.error) {
         throw new Error(payload.error || `AI text parsing failed (${resp.status}).`);
       }
 
@@ -408,7 +408,7 @@ export function AiToolsView({ onNavigateLedger }: AiToolsViewProps) {
       });
 
       const payload = (await resp.json()) as AiInsightsResponse & { error?: string };
-      if (!resp.ok) {
+      if (!resp.ok || payload.error) {
         throw new Error(payload.error || `Cashflow audit failed (${resp.status}).`);
       }
       setInsights(payload);
@@ -460,7 +460,7 @@ export function AiToolsView({ onNavigateLedger }: AiToolsViewProps) {
       });
 
       const payload = (await resp.json()) as AiAskResponse & { error?: string };
-      if (!resp.ok) {
+      if (!resp.ok || payload.error) {
         throw new Error(payload.error || `Unable to answer question (${resp.status}).`);
       }
 

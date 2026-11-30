@@ -1,0 +1,7 @@
+[build]
+  command = "bun run build"
+  publish = "dist"
+
+[build.environment]
+  # Netlify Server requires Node.js 24+
+  NODE_VERSION = "24"
